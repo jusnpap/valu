@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para Valerie 💚🐾 • Songs for you</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #f5efe6;
+      --card: #fbf8f2;
+      --ink: #2c2623;
+      --ink-soft: #756b65;
+      --sage: #c6d2b8;
+      --sage-dark: #93a681;
+      --pink-pill: #f6c8d2;
+      --accent: #3d5245;
+      --border: #e4dccf;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(232, 156, 178, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(198, 210, 184, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 80% 85%, rgba(232, 156, 178, 0.15) 0%, transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(198, 210, 184, 0.20) 0%, transparent 45%),
+        radial-gradient(rgba(120, 95, 70, 0.08) 1px, transparent 0);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+      color: var(--ink);
+      font-family: "Inter", system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Decoración floral victoriana en las esquinas */
+    .victorian-corner {
+      position: fixed;
+      width: 280px;
+      height: 280px;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.85;
+    }
+    .vc-tl { top: 0; left: 0; }
+    .vc-tr { top: 0; right: 0; transform: scaleX(-1); }
+    .vc-bl { bottom: 0; left: 0; transform: scaleY(-1); }
+    .vc-br { bottom: 0; right: 0; transform: scale(-1); }
+
+    @media (max-width: 640px) {
+      .victorian-corner { width: 130px; height: 130px; opacity: 0.5; }
+    }
+
+    /* Pétalos flotantes sutiles en el fondo */
+    .petals-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .floating-petal {
+      position: absolute;
+      width: 12px;
+      height: 16px;
+      background: radial-gradient(circle at 30% 30%, #ffd6e0, #f29bb0);
+      border-radius: 60% 40% 60% 40%;
+      opacity: 0.35;
+      animation: petalDrift linear infinite;
+    }
+
+    @keyframes petalDrift {
+      0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.4; }
+      85% { opacity: 0.35; }
+      100% { transform: translateY(108vh) translateX(45px) rotate(320deg); opacity: 0; }
+    }
+
+    /* ================= PANTALLA 1: SOBRE ================= */
+    .envelope-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      z-index: 20;
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+
+    .envelope-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .env-card {
+      position: relative;
+      width: 230px;
+      height: 158px;
+      background: #efe4d2;
+      border: 1.5px solid #d5c7b2;
+      border-radius: 6px;
+      box-shadow: 0 20px 42px rgba(44, 38, 35, 0.14);
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+      overflow: hidden;
+      animation: envFloat 3.2s ease-in-out infinite;
+    }
+
+    @keyframes envFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .env-card:hover {
+      transform: translateY(-8px) scale(1.04);
+      box-shadow: 0 26px 48px rgba(44, 38, 35, 0.18);
+    }
+
+    .env-flap {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #f7efe3 0%, #eadbc6 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 56%);
+      border-bottom: 1px solid #d5c7b2;
+    }
+
+    .env-floral {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .tap-label {
+      margin-top: 28px;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-size: 1.3rem;
+      color: #a66c6c;
+      letter-spacing: 0.4px;
+      animation: pulseText 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseText {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+
+    /* ================= TRANSICIÓN FLORAL EN CANVAS ================= */
+    #bloom-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 30;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    #bloom-canvas.active {
+      opacity: 1;
+    }
+
+    /* ================= PANTALLA 2: SONGS FOR YOU ================= */
+    .main-page {
+      position: relative;
+      z-index: 5;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 34px 20px 96px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .main-page.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .top-meta {
+      text-align: center;
+      font-size: 0.72rem;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+    }
+
+    .page-title {
+      text-align: center;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(2.5rem, 5vw, 3.4rem);
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 26px;
+    }
+
+    /* CASETE BOTÁNICO CON ARBOLITOS Y FLORES */
+    .cassette-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 36px;
+    }
+
+    .cassette {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      aspect-ratio: 1.58 / 1;
+      background: linear-gradient(145deg, #d5e0ca 0%, #bcc9ad 55%, #aebc9f 100%);
+      border-radius: 18px;
+      border: 2px solid #91a083;
+      box-shadow:
+        0 22px 44px rgba(44, 38, 35, 0.15),
+        inset 0 2px 5px rgba(255, 255, 255, 0.65);
+      padding: 20px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.35s ease;
+    }
+
+    .cassette:hover {
+      transform: translateY(-3px);
+    }
+
+    .screw {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #9aa78d;
+      border: 1px solid #7d8971;
+    }
+    .screw.tl { top: 10px; left: 10px; }
+    .screw.tr { top: 10px; right: 10px; }
+    .screw.bl { bottom: 10px; left: 10px; }
+    .screw.br { bottom: 10px; right: 10px; }
+
+    .cassette-label {
+      position: relative;
+      background: #f9f4ea;
+      border: 1.5px solid #cfc4b0;
+      border-radius: 10px;
+      height: 69%;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* Arbolitos y ramitas botánicas dentro de la etiqueta */
+    .label-botanicals {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .label-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--ink);
+      z-index: 2;
+      margin-top: 2px;
+    }
+
+    .reels-window {
+      width: 68%;
+      height: 48px;
+      background: #332d29;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      z-index: 2;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .reel {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #f5efe6;
+      border: 3px dashed #8d8278;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .reel::after {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #332d29;
+    }
+
+    .cassette.playing .reel {
+      animation: spinReel 2s linear infinite;
+    }
+
+    @keyframes spinReel {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .cassette-bottom {
+      height: 22%;
+      background: #aebba0;
+      border-radius: 8px;
+      border: 1px solid #8c9a7e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+
+    .hole {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #5b6352;
+      box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    /* GRID INFERIOR: CANCIONES + LINER NOTE */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 660px) {
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .track-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .track-item:hover {
+      transform: translateX(3px);
+    }
+
+    .track-item.active {
+      border-color: var(--sage-dark);
+      box-shadow: 0 8px 20px rgba(61, 82, 69, 0.1);
+    }
+
+    .track-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .track-num {
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    .track-title {
+      font-weight: 600;
+      font-size: 0.96rem;
+      color: var(--ink);
+    }
+
+    .track-artist {
+      font-size: 0.8rem;
+      color: var(--ink-soft);
+    }
+
+    .play-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #eef1ea;
+      color: var(--accent);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .play-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+      transform: scale(1.08);
+    }
+
+    .track-status {
+      font-size: 0.8rem;
+      color: var(--ink-soft);
+      margin-top: 4px;
+      padding-left: 4px;
+    }
+
+    /* LINER NOTE */
+    .liner-note {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 10px 26px rgba(44, 38, 35, 0.05);
+    }
+
+    .liner-label {
+      font-size: 0.68rem;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 10px;
+    }
+
+    .liner-body {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-size: 1.15rem;
+      line-height: 1.55;
+      color: var(--ink);
+      margin-bottom: 18px;
+    }
+
+    .finish-btn {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .finish-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    /* ================= BOTÓN FLOTANTE Y DRAWER IZQUIERDO ================= */
+    .more-pill {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 16px 6px 8px;
+      box-shadow: 0 10px 24px rgba(44, 38, 35, 0.12);
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--ink);
+      transition: transform 0.2s ease;
+    }
+
+    .more-pill:hover {
+      transform: translateY(-2px);
+    }
+
+    .heart-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--pink-pill);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+    }
+
+    .drawer {
+      position: fixed;
+      left: 18px;
+      bottom: 22px;
+      width: 310px;
+      max-width: calc(100vw - 36px);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 22px 48px rgba(44, 38, 35, 0.2);
+      z-index: 45;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      animation: drawerIn 0.28s ease;
+    }
+
+    @keyframes drawerIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .drawer.open {
+      display: flex;
+    }
+
+    .drawer-card {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .drawer-card h4 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.15rem;
+      margin-bottom: 4px;
+    }
+
+    .drawer-card p {
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+    }
+
+    .bouquet-preview {
+      background: #231829;
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .bouquet-preview small {
+      display: block;
+      font-size: 0.65rem;
+      letter-spacing: 1.5px;
+      opacity: 0.7;
+      margin-bottom: 8px;
+    }
+
+    .player-box {
+      border-radius: 12px;
+      overflow: hidden;
+      background: #141414;
+      aspect-ratio: 16 / 9;
+    }
+
+    .player-box iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="petals-bg" id="petals-bg"></div>
+
+  <!-- Esquinas florales victorianas -->
+  <svg class="victorian-corner vc-tl" viewBox="0 0 200 200" fill="none">
+    <path d="M0 150 Q45 110 35 55 Q65 40 120 20 Q150 10 185 0" stroke="#7E9474" stroke-width="2.2" fill="none"/>
+    <path d="M25 125 Q10 85 28 60" stroke="#7E9474" stroke-width="1.8" fill="none"/>
+    <ellipse cx="52" cy="88" rx="14" ry="7" transform="rotate(-35 52 88)" fill="#A4B899"/>
+    <ellipse cx="92" cy="45" rx="14" ry="7" transform="rotate(-20 92 45)" fill="#91A686"/>
+    <ellipse cx="22" cy="112" rx="12" ry="6" transform="rotate(25 22 112)" fill="#A4B899"/>
+    <circle cx="38" cy="56" r="14" fill="#E89CB2"/>
+    <circle cx="38" cy="56" r="7" fill="#C95D78"/>
+    <circle cx="84" cy="28" r="11" fill="#F2C6CE"/>
+    <circle cx="84" cy="28" r="5" fill="#D88C9A"/>
+    <circle cx="132" cy="18" r="8" fill="#E5989B"/>
+    <circle cx="20" cy="96" r="9" fill="#C9B6E4"/>
+  </svg>
+  <svg class="victorian-corner vc-tr" viewBox="0 0 200 200" fill="none">
+    <path d="M0 150 Q45 110 35 55 Q65 40 120 20 Q150 10 185 0" stroke="#7E9474" stroke-width="2.2" fill="none"/>
+    <ellipse cx="52" cy="88" rx="14" ry="7" transform="rotate(-35 52 88)" fill="#A4B899"/>
+    <ellipse cx="92" cy="45" rx="14" ry="7" transform="rotate(-20 92 45)" fill="#91A686"/>
+    <circle cx="38" cy="56" r="14" fill="#E89CB2"/>
+    <circle cx="38" cy="56" r="7" fill="#C95D78"/>
+    <circle cx="84" cy="28" r="11" fill="#F2C6CE"/>
+    <circle cx="132" cy="18" r="8" fill="#E5989B"/>
+  </svg>
+  <svg class="victorian-corner vc-bl" viewBox="0 0 200 200" fill="none">
+    <path d="M0 150 Q45 110 35 55 Q65 40 120 20 Q150 10 185 0" stroke="#7E9474" stroke-width="2.2" fill="none"/>
+    <ellipse cx="52" cy="88" rx="14" ry="7" transform="rotate(-35 52 88)" fill="#A4B899"/>
+    <circle cx="38" cy="56" r="14" fill="#E89CB2"/>
+    <circle cx="38" cy="56" r="7" fill="#C95D78"/>
+    <circle cx="84" cy="28" r="11" fill="#F2C6CE"/>
+  </svg>
+  <svg class="victorian-corner vc-br" viewBox="0 0 200 200" fill="none">
+    <path d="M0 150 Q45 110 35 55 Q65 40 120 20 Q150 10 185 0" stroke="#7E9474" stroke-width="2.2" fill="none"/>
+    <ellipse cx="52" cy="88" rx="14" ry="7" transform="rotate(-35 52 88)" fill="#A4B899"/>
+    <circle cx="38" cy="56" r="14" fill="#E89CB2"/>
+    <circle cx="38" cy="56" r="7" fill="#C95D78"/>
+    <circle cx="84" cy="28" r="11" fill="#F2C6CE"/>
+  </svg>
+
+  <!-- PANTALLA 1: SOBRE -->
+  <section class="envelope-screen" id="envelope-screen">
+    <div class="env-card" id="open-envelope" role="button" tabindex="0" aria-label="Tap to open">
+      <div class="env-flap"></div>
+      <div class="env-floral">
+        <svg width="76" height="76" viewBox="0 0 80 80" fill="none">
+          <path d="M40 62 V32" stroke="#6E8B6B" stroke-width="2" stroke-linecap="round"/>
+          <path d="M40 48 C30 44 26 36 28 32 C34 34 38 40 40 48Z" fill="#9BB394"/>
+          <path d="M40 44 C50 40 54 32 52 28 C46 30 42 36 40 44Z" fill="#9BB394"/>
+          <circle cx="40" cy="27" r="6" fill="#E89CB2"/>
+          <circle cx="32" cy="31" r="4.5" fill="#F3C4D0"/>
+          <circle cx="48" cy="31" r="4.5" fill="#F3C4D0"/>
+          <circle cx="40" cy="56" r="5" fill="#B59FD8"/>
+        </svg>
+      </div>
+    </div>
+    <p class="tap-label">Toca para abrir, Valerie 💌</p>
+  </section>
+
+  <!-- TRANSICIÓN FLORAL DETALLADA EN CANVAS -->
+  <canvas id="bloom-canvas"></canvas>
+
+  <!-- PANTALLA 2: SONGS FOR YOU -->
+  <main class="main-page" id="main-page">
+    <div class="top-meta">PARA VALERIE • FERXXO EDITION 💚</div>
+    <h1 class="page-title">Songs for you</h1>
+
+    <div class="cassette-wrap">
+      <div class="cassette" id="cassette">
+        <div class="screw tl"></div>
+        <div class="screw tr"></div>
+        <div class="screw bl"></div>
+        <div class="screw br"></div>
+
+        <div class="cassette-label">
+          <!-- Arbolitos y ramitas botánicas ilustradas -->
+          <svg class="label-botanicals" viewBox="0 0 400 180" preserveAspectRatio="none">
+            <!-- Arbolito/rama izquierda -->
+            <path d="M28 165 Q36 115 24 65" stroke="#6E8264" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <ellipse cx="18" cy="128" rx="10" ry="5" transform="rotate(-35 18 128)" fill="#96AB89"/>
+            <ellipse cx="38" cy="112" rx="10" ry="5" transform="rotate(30 38 112)" fill="#859B78"/>
+            <ellipse cx="18" cy="90" rx="9" ry="4.5" transform="rotate(-30 18 90)" fill="#96AB89"/>
+            <ellipse cx="34" cy="76" rx="8" ry="4" transform="rotate(28 34 76)" fill="#A5B998"/>
+            <circle cx="24" cy="58" r="5" fill="#E8A4B8"/>
+
+            <!-- Arbolito/rama derecha -->
+            <path d="M372 165 Q364 115 376 65" stroke="#6E8264" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <ellipse cx="382" cy="128" rx="10" ry="5" transform="rotate(35 382 128)" fill="#96AB89"/>
+            <ellipse cx="362" cy="112" rx="10" ry="5" transform="rotate(-30 362 112)" fill="#859B78"/>
+            <ellipse cx="382" cy="90" rx="9" ry="4.5" transform="rotate(30 382 90)" fill="#96AB89"/>
+            <ellipse cx="366" cy="76" rx="8" ry="4" transform="rotate(-28 366 76)" fill="#A5B998"/>
+            <circle cx="376" cy="58" r="5" fill="#E8A4B8"/>
+
+            <!-- Florecitas y rosas victorianas abajo -->
+            <circle cx="110" cy="158" r="7" fill="#D88C9A"/>
+            <circle cx="110" cy="158" r="2.5" fill="#F4D35E"/>
+            <circle cx="145" cy="160" r="8" fill="#F2B5C4"/>
+            <circle cx="145" cy="160" r="2.8" fill="#E6A145"/>
+            <circle cx="200" cy="161" r="9" fill="#C95D78"/>
+            <circle cx="200" cy="161" r="3.2" fill="#F4D35E"/>
+            <circle cx="255" cy="160" r="8" fill="#E5989B"/>
+            <circle cx="255" cy="160" r="2.8" fill="#E6A145"/>
+            <circle cx="290" cy="158" r="7" fill="#C9B6E4"/>
+            <circle cx="290" cy="158" r="2.5" fill="#F4D35E"/>
+          </svg>
+
+          <div class="label-title">Valerie's Mixtape 💚</div>
+          <div class="reels-window">
+            <div class="reel"></div>
+            <div class="reel"></div>
+          </div>
+        </div>
+
+        <div class="cassette-bottom">
+          <div class="hole"></div>
+          <div class="hole"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <div>
+        <div class="track-list">
+          <div class="track-item active" data-video="luna.mp4" data-title="LUNA — Feid">
+            <div class="track-left">
+              <span class="track-num">01</span>
+              <div>
+                <div class="track-title">LUNA 💚</div>
+                <div class="track-artist">Feid, ATL Jacob</div>
+              </div>
+            </div>
+            <button class="play-btn" type="button" aria-label="Play LUNA">▶</button>
+          </div>
+
+          <div class="track-item" data-video="feliz-cumpleanos-ferxxo.mp4" data-title="Feliz Cumpleaños Ferxxo — Feid">
+            <div class="track-left">
+              <span class="track-num">02</span>
+              <div>
+                <div class="track-title">Feliz Cumpleaños Ferxxo</div>
+                <div class="track-artist">Feid</div>
+              </div>
+            </div>
+            <button class="play-btn" type="button" aria-label="Play Feliz Cumpleaños Ferxxo">▶</button>
+          </div>
+
+          <div class="track-item" data-video="le-pido-a-dios.mp4" data-title="Le Pido a Dios — Feid">
+            <div class="track-left">
+              <span class="track-num">03</span>
+              <div>
+                <div class="track-title">Le Pido a Dios</div>
+                <div class="track-artist">Feid</div>
+              </div>
+            </div>
+            <button class="play-btn" type="button" aria-label="Play Le Pido a Dios">▶</button>
+          </div>
+        </div>
+        <div class="track-status" id="track-status">Listo: LUNA — Feid 💚</div>
+      </div>
+
+      <aside class="liner-note">
+        <div class="liner-label">Nota para Valerie 🐾</div>
+        <p class="liner-body">
+          Hola Valuu,<br /><br />
+          Te hice este casete con tus canciones del Ferxxo y un poquito de Snoopy para que lo lleves contigo. Lado A es para sonreír; Lado B es para recordar lo especial que eres.<br /><br />
+          Dale play 💚
+        </p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="finish-btn" id="finish-btn" type="button">Ver sorpresa 🐶</button>
+          <button class="finish-btn" id="video-btn" type="button" style="background: #6b4c57;">🎬 Ver video especial</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <aside class="drawer" id="drawer">
+    <div class="drawer-card">
+      <h4>Para Valerie 🐾💚</h4>
+      <p>Un soundtrack del Ferxxo y flores para ti.</p>
+    </div>
+
+    <div class="bouquet-preview">
+      <small>SNOOPY &amp; TU RAMO</small>
+      <img
+        src="snoopy-ramo.jpeg"
+        alt="Snoopy y tu ramo"
+        style="width: 100%; height: 175px; object-fit: contain; background: #ffffff; border-radius: 10px; display: block; padding: 4px;"
+      />
+    </div>
+
+    <div class="player-box">
+      <video
+        id="song-video"
+        src="luna.mp4"
+        controls
+        playsinline
+        style="width: 100%; height: 100%; object-fit: cover; display: block; background: #000;"
+      ></video>
+    </div>
+  </aside>
+
+  <!-- MODAL DE VIDEO ESPECIAL -->
+  <div id="video-modal" style="display:none; position:fixed; inset:0; background:rgba(20,16,18,0.78); z-index:60; align-items:center; justify-content:center; padding:20px;">
+    <div style="background:#fbf8f2; border-radius:18px; padding:16px; max-width:520px; width:100%; box-shadow:0 24px 60px rgba(0,0,0,0.4);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span style="font-family:'Cormorant Garamond',serif; font-size:1.3rem; font-weight:600;">Para Valerie 💚🐾</span>
+        <button id="close-video" type="button" style="border:none; background:#e4dccf; border-radius:50%; width:30px; height:30px; cursor:pointer; font-weight:700;">✕</button>
+      </div>
+      <video id="special-video" src="snoopy-video.mp4" controls playsinline style="width:100%; border-radius:12px; display:block; background:#000;"></video>
+    </div>
+  </div>
+
+  <audio id="audio-player"></audio>
+
+  <script>
+    // Pétalos, florecitas y detalles kawaii flotantes en el fondo
+    const petalsBg = document.getElementById("petals-bg");
+    const kawaiiIcons = ["🌸", "🌷", "✨", "🩷", "💚", "🐾", "🌼"];
+    for (let i = 0; i < 28; i++) {
+      const p = document.createElement("div");
+      if (i % 2 === 0) {
+        p.className = "floating-petal";
+      } else {
+        p.className = "floating-petal";
+        p.style.background = "none";
+        p.style.width = "auto";
+        p.style.height = "auto";
+        p.style.fontSize = 14 + Math.random() * 12 + "px";
+        p.textContent = kawaiiIcons[i % kawaiiIcons.length];
+      }
+      p.style.left = Math.random() * 100 + "vw";
+      p.style.animationDuration = 9 + Math.random() * 11 + "s";
+      p.style.animationDelay = -Math.random() * 14 + "s";
+      petalsBg.appendChild(p);
+    }
+
+    // Explosión floral detallada en Canvas al abrir el sobre
+    const bloomCanvas = document.getElementById("bloom-canvas");
+    const bctx = bloomCanvas.getContext("2d");
+    const openEnv = document.getElementById("open-envelope");
+    const envScreen = document.getElementById("envelope-screen");
+    const mainPage = document.getElementById("main-page");
+
+    function drawLayeredFlower(c, x, y, radius, palette) {
+      c.save();
+      c.translate(x, y);
+      for (let ring = 0; ring < 3; ring++) {
+        const count = 10 - ring * 2;
+        const r = radius * (1 - ring * 0.24);
+        const col = palette[ring % palette.length];
+        for (let i = 0; i < count; i++) {
+          const a = (i / count) * Math.PI * 2 + ring * 0.4;
+          c.save();
+          c.rotate(a);
+          c.beginPath();
+          c.ellipse(r * 0.52, 0, r * 0.52, r * 0.32, 0, 0, Math.PI * 2);
+          c.fillStyle = col;
+          c.fill();
+          c.restore();
+        }
+      }
+      c.beginPath();
+      c.arc(0, 0, radius * 0.2, 0, Math.PI * 2);
+      c.fillStyle = "#F4D35E";
+      c.fill();
+      c.restore();
+    }
+
+    function runFloralBloom() {
+      bloomCanvas.width = window.innerWidth;
+      bloomCanvas.height = window.innerHeight;
+      bloomCanvas.classList.add("active");
+
+      const palettes = [
+        ["#F7CAD0", "#E899AC", "#C95D78"],
+        ["#FFF6F0", "#FDE2E4", "#E5B3C0"],
+        ["#D88C9A", "#A44A5B", "#F2C6CE"],
+        ["#F3E5AB", "#E6CCB2", "#DDB892"]
+      ];
+
+      const flowers = [];
+      const cx = bloomCanvas.width / 2;
+      const cy = bloomCanvas.height / 2;
+      for (let i = 0; i < 85; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.random() * Math.max(cx, cy) * 1.25;
+        flowers.push({
+          x: cx + Math.cos(angle) * dist,
+          y: cy + Math.sin(angle) * dist,
+          maxR: 55 + Math.random() * 105,
+          delay: Math.random() * 0.4,
+          pal: palettes[i % palettes.length]
+        });
+      }
+
+      const start = performance.now();
+      function frame(now) {
+        const t = (now - start) / 1000;
+        bctx.clearRect(0, 0, bloomCanvas.width, bloomCanvas.height);
+
+        flowers.forEach((f) => {
+          const p = Math.max(0, Math.min(1, (t - f.delay) / 0.65));
+          if (p > 0) {
+            drawLayeredFlower(bctx, f.x, f.y, f.maxR * p, f.pal);
+          }
+        });
+
+        if (t < 1.35) {
+          requestAnimationFrame(frame);
+        } else {
+          bloomCanvas.classList.remove("active");
+        }
+      }
+      requestAnimationFrame(frame);
+
+      setTimeout(() => {
+        envScreen.classList.add("hidden");
+        mainPage.classList.add("visible");
+      }, 750);
+    }
+
+    openEnv.addEventListener("click", runFloralBloom);
+    openEnv.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") runFloralBloom();
+    });
+
+    // Control de canciones y casete
+    const cassette = document.getElementById("cassette");
+    const trackItems = document.querySelectorAll(".track-item");
+    const trackStatus = document.getElementById("track-status");
+    const ytPlayer = document.getElementById("yt-player");
+    let currentPlaying = null;
+
+    const songVideo = document.getElementById("song-video");
+
+    trackItems.forEach((item) => {
+      const btn = item.querySelector(".play-btn");
+      item.style.cursor = "pointer";
+
+      const selectTrack = (e) => {
+        e.stopPropagation();
+        if (btn) btn.blur();
+
+        const videoFile = item.dataset.video;
+        const title = item.dataset.title;
+
+        // Si ya está sonando esta misma, pausar/reanudar
+        if (currentPlaying === videoFile && !songVideo.paused) {
+          songVideo.pause();
+          cassette.classList.remove("playing");
+          btn.textContent = "▶";
+          trackStatus.textContent = `Pausada: ${title}`;
+          return;
+        }
+
+        trackItems.forEach((el) => {
+          el.classList.remove("active");
+          el.querySelector(".play-btn").textContent = "▶";
+        });
+
+        item.classList.add("active");
+        btn.textContent = "❚❚";
+        currentPlaying = videoFile;
+        cassette.classList.add("playing");
+        trackStatus.textContent = `Sonando: ${title} 🎶💚`;
+        drawer.classList.add("open");
+
+        if (songVideo.getAttribute("src") !== videoFile) {
+          songVideo.setAttribute("src", videoFile);
+        }
+        songVideo.play();
+      };
+
+      item.addEventListener("click", selectTrack);
+    });
+
+    songVideo.addEventListener("ended", () => {
+      cassette.classList.remove("playing");
+      trackItems.forEach((el) => (el.querySelector(".play-btn").textContent = "▶"));
+    });
+
+    songVideo.addEventListener("pause", () => {
+      cassette.classList.remove("playing");
+    });
+
+    songVideo.addEventListener("play", () => {
+      cassette.classList.add("playing");
+    });
+
+    // Modal de video especial
+    const videoModal = document.getElementById("video-modal");
+    const specialVideo = document.getElementById("special-video");
+    document.getElementById("video-btn").addEventListener("click", () => {
+      videoModal.style.display = "flex";
+      specialVideo.play();
+    });
+    document.getElementById("close-video").addEventListener("click", () => {
+      specialVideo.pause();
+      videoModal.style.display = "none";
+    });
+
+    const drawer = document.getElementById("drawer");
+    document.getElementById("finish-btn").addEventListener("click", () => {
+      drawer.classList.toggle("open");
+    });
+  </script>
+</body>
+</html>
