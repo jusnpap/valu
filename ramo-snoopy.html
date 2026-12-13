@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Florece en Código • Ramo con Snoopy 🌸🐾</title>
+  <style>
+    /* =========================================================
+       CONFIGURACIÓN VISUAL Y TIPOGRAFÍA
+       ========================================================= */
+    :root {
+      --bg-cream: #F1EADE;
+      --rect-blue: #7EA8DE;
+      --ribbon-blue: #4F8FD3;
+      --ink: #2B2523;
+      --ink-soft: #5A514C;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-cream);
+      color: var(--ink);
+      font-family: "Georgia", "Times New Roman", serif;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Textura sutil de papel sobre el fondo crema */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.38;
+      background-image:
+        radial-gradient(rgba(120, 95, 70, 0.10) 1px, transparent 0),
+        radial-gradient(rgba(120, 95, 70, 0.07) 1px, transparent 0);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 780px;
+      padding: 16px 14px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    canvas#bouquet-canvas {
+      width: 100%;
+      max-width: 680px;
+      height: auto;
+      display: block;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* Carta escrita letra por letra debajo del ramo */
+    .letter-box {
+      margin-top: 8px;
+      min-height: 54px;
+      max-width: 580px;
+      text-align: center;
+      padding: 6px 14px;
+    }
+
+    .letter-text {
+      font-family: "Georgia", "Palatino Linotype", serif;
+      font-style: italic;
+      font-size: clamp(1.05rem, 2.5vw, 1.35rem);
+      line-height: 1.5;
+      color: var(--ink);
+      letter-spacing: 0.2px;
+    }
+
+    .cursor-blink {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background: var(--ribbon-blue);
+      vertical-align: text-bottom;
+      margin-left: 3px;
+      animation: blink 0.85s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Botones al final */
+    .controls {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .controls.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .btn {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 0 var(--ink);
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    .btn-replay {
+      background: var(--ribbon-blue);
+      color: #ffffff;
+    }
+
+    .btn-save {
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .hint-snoopy {
+      margin-top: 10px;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.8rem;
+      color: var(--ink-soft);
+      opacity: 0.85;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="page-wrap">
+    <div class="canvas-stage">
+      <canvas id="bouquet-canvas" width="900" height="980"></canvas>
+    </div>
+
+    <div class="letter-box">
+      <p class="letter-text">
+        <span id="typed-letter"></span><span class="cursor-blink" id="letter-cursor"></span>
+      </p>
+    </div>
+
+    <div class="controls" id="controls">
+      <button class="btn btn-replay" id="btn-replay" type="button">Verlo otra vez</button>
+      <button class="btn btn-save" id="btn-save" type="button">Guardar como imagen</button>
+    </div>
+
+    <p class="hint-snoopy">🐾 Tip: Pasa el cursor por las flores o toca a Snoopy</p>
+  </main>
+
+  <script>
+    /* =========================================================
+       CONFIGURACIÓN FÁCIL (CAMBIA AQUÍ TUS FLORES, COLORES Y CARTA)
+       ========================================================= */
+    const CONFIG = {
+      fondoCrema: "#F1EADE",
+      rectanguloAzul: "#7EA8DE",
+      cintaAzul: "#4F8FD3",
+      papelKraft: "#C89F72",
+      papelKraftOscuro: "#A67C52",
+      carta: "Para ti, Giulianna, porque mereces flores todos los días. 🐾💛",
+      flores: {
+        girasoles: 5,
+        margaritas: 4,
+        crisantemos: 3,
+        lavandas: 4
+      },
+      colores: {
+        girasolBase: "#B45309",
+        girasolMedio: "#F5B414",
+        girasolPunta: "#FDE047",
+        margaritaBase: "#CBD5E1",
+        margaritaMedio: "#F8FAFC",
+        margaritaPunta: "#FFFFFF",
+        crisantemoBase: "#CA8A04",
+        crisantemoMedio: "#F2C233",
+        crisantemoPunta: "#FEF08A",
+        lavanda: "#9686D8",
+        eucalipto: "#86A191"
+      }
+    };
+
+    /* =========================================================
+       MOTOR DE PINTURA EN CANVAS (MALLAS 3D + OFFSCREEN CACHE)
+       ========================================================= */
+    const canvas = document.getElementById("bouquet-canvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width;
+    const H = canvas.height;
+
+    // Utilidades de color
+    function hexToRgb(hex) {
+      const n = parseInt(hex.replace("#", ""), 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function lerpColor(c1, c2, t) {
+      return {
+        r: Math.round(lerp(c1.r, c2.r, t)),
+        g: Math.round(lerp(c1.g, c2.g, t)),
+        b: Math.round(lerp(c1.b, c2.b, t))
+      };
+    }
+
+    function shadeColor(rgb, factor) {
+      return `rgb(${Math.max(0, Math.min(255, Math.round(rgb.r * factor)))}, ${Math.max(0, Math.min(255, Math.round(rgb.g * factor)))}, ${Math.max(0, Math.min(255, Math.round(rgb.b * factor)))})`;
+    }
+
+    // Dibuja un pétalo como malla 3D hecha de cuadritos con luz desde arriba-izquierda
+    function drawPetalMesh(c, opts) {
+      const {
+        angle,
+        length,
+        maxWidth,
+        tiltX = 0,
+        tiltY = 0,
+        baseCol,
+        midCol,
+        tipCol,
+        curl = 0.25,
+        cols = 6,
+        rows = 12
+      } = opts;
+
+      const cBase = hexToRgb(baseCol);
+      const cMid = hexToRgb(midCol);
+      const cTip = hexToRgb(tipCol);
+
+      const cosA = Math.cos(angle);
+      const sinA = Math.sin(angle);
+
+      // Sombra suave sobre el pétalo de abajo
+      c.save();
+      c.translate(2.5, 3.5);
+      c.rotate(angle);
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.quadraticCurveTo(length * 0.5, -maxWidth * 0.55, length, 0);
+      c.quadraticCurveTo(length * 0.5, maxWidth * 0.55, 0, 0);
+      c.fillStyle = "rgba(35, 22, 12, 0.14)";
+      c.fill();
+      c.restore();
+
+      // Construir cuadrícula 3D del pétalo
+      const grid = [];
+      for (let i = 0; i <= rows; i++) {
+        const u = i / rows; // 0 = base, 1 = punta
+        const widthFactor = Math.sin(Math.pow(u, 0.72) * Math.PI);
+        const halfW = maxWidth * 0.5 * widthFactor;
+        const zArch = Math.sin(u * Math.PI) * length * curl;
+
+        const rowPts = [];
+        for (let j = 0; j <= cols; j++) {
+          const v = (j / cols) * 2 - 1; // -1 .. 1
+          const lx = u * length;
+          const ly = v * halfW;
+          const lz = zArch - Math.abs(v) * halfW * 0.25;
+
+          // Proyección 3D simple con inclinación de la flor
+          const rx = lx * cosA - ly * sinA + tiltX * lz * 0.35;
+          const ry = lx * sinA + ly * cosA - lz * 0.22 + tiltY * lz * 0.35;
+
+          rowPts.push({ x: rx, y: ry, u, v, lz });
+        }
+        grid.push(rowPts);
+      }
+
+      // Pintar cada cuadrito con su brillo según luz arriba-izquierda (-0.7, -0.7)
+      for (let i = 0; i < rows; i++) {
+        for (let j = 0; j < cols; j++) {
+          const p00 = grid[i][j];
+          const p10 = grid[i + 1][j];
+          const p11 = grid[i + 1][j + 1];
+          const p01 = grid[i][j + 1];
+
+          const uMid = (p00.u + p10.u) * 0.5;
+          const vMid = (p00.v + p01.v) * 0.5;
+
+          const baseColor = uMid < 0.5
+            ? lerpColor(cBase, cMid, uMid * 2)
+            : lerpColor(cMid, cTip, (uMid - 0.5) * 2);
+
+          // Luz direccional arriba-izquierda
+          const nx = Math.cos(angle) * 0.4 - Math.sin(angle) * vMid * 0.6;
+          const ny = Math.sin(angle) * 0.4 + Math.cos(angle) * vMid * 0.6;
+          const lightDot = -(nx * 0.65 + ny * 0.65);
+          const vein = (j % 2 === 0 ? 0.04 : -0.03);
+          const brightness = 0.88 + lightDot * 0.24 + uMid * 0.1 + vein;
+
+          c.beginPath();
+          c.moveTo(p00.x, p00.y);
+          c.lineTo(p10.x, p10.y);
+          c.lineTo(p11.x, p11.y);
+          c.lineTo(p01.x, p01.y);
+          c.closePath();
+          c.fillStyle = shadeColor(baseColor, brightness);
+          c.fill();
+        }
+      }
+    }
+
+    // Crear sprite de Girasol (3 vueltas de 20 pétalos + 600 semillas en espiral 137.5°)
+    function createSunflowerSprite(size, tiltX, tiltY) {
+      const off = document.createElement("canvas");
+      off.width = size;
+      off.height = size;
+      const c = off.getContext("2d");
+      const cx = size / 2;
+      const cy = size / 2;
+      const R = size * 0.42;
+
+      c.save();
+      c.translate(cx, cy);
+
+      const petals = [];
+      for (let ring = 0; ring < 3; ring++) {
+        const count = 20;
+        const len = R * (0.98 - ring * 0.14);
+        const wid = R * (0.26 - ring * 0.03);
+        for (let i = 0; i < count; i++) {
+          const a = (i / count) * Math.PI * 2 + ring * 0.16;
+          const depth = Math.sin(a) + ring * 0.5;
+          petals.push({ a, len, wid, depth, ring });
+        }
+      }
+
+      // Ordenar de atrás hacia adelante
+      petals.sort((p1, p2) => p1.depth - p2.depth);
+      for (const p of petals) {
+        drawPetalMesh(c, {
+          angle: p.a,
+          length: p.len,
+          maxWidth: p.wid,
+          tiltX,
+          tiltY,
+          baseCol: CONFIG.colores.girasolBase,
+          midCol: CONFIG.colores.girasolMedio,
+          tipCol: CONFIG.colores.girasolPunta,
+          curl: 0.22 + p.ring * 0.04
+        });
+      }
+
+      // Centro café con 600 semillas en espiral áurea (137.5°)
+      const centerR = R * 0.38;
+      const grad = c.createRadialGradient(-centerR * 0.25, -centerR * 0.25, 2, 0, 0, centerR);
+      grad.addColorStop(0, "#6B3E1E");
+      grad.addColorStop(0.7, "#45230D");
+      grad.addColorStop(1, "#2A1407");
+      c.beginPath();
+      c.arc(0, 0, centerR, 0, Math.PI * 2);
+      c.fillStyle = grad;
+      c.fill();
+
+      const goldenAngle = 137.5 * (Math.PI / 180);
+      for (let i = 0; i < 600; i++) {
+        const r = centerR * 0.94 * Math.sqrt(i / 600);
+        const theta = i * goldenAngle;
+        const sx = Math.cos(theta) * r;
+        const sy = Math.sin(theta) * r;
+        const seedR = 1.2 + (i / 600) * 1.4;
+        c.beginPath();
+        c.arc(sx, sy, seedR, 0, Math.PI * 2);
+        c.fillStyle = i < 180 ? "#78350F" : i < 420 ? "#451A03" : "#92400E";
+        c.fill();
+      }
+
+      c.restore();
+      return off;
+    }
+
+    // Crear sprite de Margarita Blanca (2 vueltas de 18 pétalos + centro amarillo en domo)
+    function createDaisySprite(size, tiltX, tiltY) {
+      const off = document.createElement("canvas");
+      off.width = size;
+      off.height = size;
+      const c = off.getContext("2d");
+      const cx = size / 2;
+      const cy = size / 2;
+      const R = size * 0.42;
+
+      c.save();
+      c.translate(cx, cy);
+
+      const petals = [];
+      for (let ring = 0; ring < 2; ring++) {
+        const count = 18;
+        const len = R * (0.95 - ring * 0.1);
+        const wid = R * (0.22 - ring * 0.02);
+        for (let i = 0; i < count; i++) {
+          const a = (i / count) * Math.PI * 2 + ring * 0.17;
+          petals.push({ a, len, wid, depth: Math.sin(a) + ring * 0.4 });
+        }
+      }
+      petals.sort((a, b) => a.depth - b.depth);
+
+      for (const p of petals) {
+        drawPetalMesh(c, {
+          angle: p.a,
+          length: p.len,
+          maxWidth: p.wid,
+          tiltX,
+          tiltY,
+          baseCol: CONFIG.colores.margaritaBase,
+          midCol: CONFIG.colores.margaritaMedio,
+          tipCol: CONFIG.colores.margaritaPunta,
+          curl: 0.2
+        });
+      }
+
+      const centerR = R * 0.28;
+      const dome = c.createRadialGradient(-centerR * 0.3, -centerR * 0.3, 2, 0, 0, centerR);
+      dome.addColorStop(0, "#FEF08A");
+      dome.addColorStop(0.55, "#FACC15");
+      dome.addColorStop(1, "#CA8A04");
+      c.beginPath();
+      c.arc(0, 0, centerR, 0, Math.PI * 2);
+      c.fillStyle = dome;
+      c.fill();
+
+      c.restore();
+      return off;
+    }
+
+    // Crear sprite de Crisantemo Amarillo (7 vueltas, los de adentro se cierran hacia arriba)
+    function createChrysanthemumSprite(size, tiltX, tiltY) {
+      const off = document.createElement("canvas");
+      off.width = size;
+      off.height = size;
+      const c = off.getContext("2d");
+      const cx = size / 2;
+      const cy = size / 2;
+      const R = size * 0.42;
+
+      c.save();
+      c.translate(cx, cy);
+
+      const petals = [];
+      for (let ring = 0; ring < 7; ring++) {
+        const count = 18 - ring;
+        const len = R * (0.95 - ring * 0.1);
+        const wid = R * (0.18 - ring * 0.012);
+        for (let i = 0; i < count; i++) {
+          const a = (i / count) * Math.PI * 2 + ring * 0.28;
+          petals.push({ a, len, wid, ring, depth: Math.sin(a) + ring * 0.6 });
+        }
+      }
+      petals.sort((a, b) => a.depth - b.depth);
+
+      for (const p of petals) {
+        drawPetalMesh(c, {
+          angle: p.a,
+          length: p.len,
+          maxWidth: p.wid,
+          tiltX,
+          tiltY,
+          baseCol: CONFIG.colores.crisantemoBase,
+          midCol: CONFIG.colores.crisantemoMedio,
+          tipCol: CONFIG.colores.crisantemoPunta,
+          curl: 0.24 + p.ring * 0.07
+        });
+      }
+
+      c.restore();
+      return off;
+    }
+
+    // Crear sprite de Rama de Lavanda
+    function createLavenderSprite(w, h) {
+      const off = document.createElement("canvas");
+      off.width = w;
+      off.height = h;
+      const c = off.getContext("2d");
+
+      c.strokeStyle = "#4D7C5B";
+      c.lineWidth = 4;
+      c.lineCap = "round";
+      c.beginPath();
+      c.moveTo(w / 2, h);
+      c.quadraticCurveTo(w / 2 - 4, h * 0.5, w / 2, 18);
+      c.stroke();
+
+      for (let i = 0; i < 16; i++) {
+        const t = i / 16;
+        const y = 24 + t * (h * 0.58);
+        const xOff = (i % 2 === 0 ? -1 : 1) * (6 + Math.sin(t * Math.PI) * 5);
+        const grad = c.createRadialGradient(w / 2 + xOff - 2, y - 2, 1, w / 2 + xOff, y, 9);
+        grad.addColorStop(0, "#DDD6FE");
+        grad.addColorStop(0.5, CONFIG.colores.lavanda);
+        grad.addColorStop(1, "#6D28D9");
+
+        c.beginPath();
+        c.ellipse(w / 2 + xOff, y, 6.5, 9.5, xOff * 0.04, 0, Math.PI * 2);
+        c.fillStyle = grad;
+        c.fill();
+      }
+      return off;
+    }
+
+    // Crear sprite de Rama de Eucalipto
+    function createEucalyptusSprite(w, h) {
+      const off = document.createElement("canvas");
+      off.width = w;
+      off.height = h;
+      const c = off.getContext("2d");
+
+      c.strokeStyle = "#52796F";
+      c.lineWidth = 3.5;
+      c.lineCap = "round";
+      c.beginPath();
+      c.moveTo(w / 2, h);
+      c.quadraticCurveTo(w / 2 + 6, h * 0.5, w / 2, 14);
+      c.stroke();
+
+      for (let i = 0; i < 10; i++) {
+        const t = i / 10;
+        const y = 24 + t * (h * 0.68);
+        const side = i % 2 === 0 ? -1 : 1;
+        const rx = 14 - t * 3;
+        const ry = 10 - t * 2;
+        const grad = c.createRadialGradient(w / 2 + side * 12 - 3, y - 3, 1, w / 2 + side * 12, y, rx);
+        grad.addColorStop(0, "#A7C4B5");
+        grad.addColorStop(0.65, CONFIG.colores.eucalipto);
+        grad.addColorStop(1, "#4B6B5A");
+
+        c.beginPath();
+        c.ellipse(w / 2 + side * 13, y, rx, ry, side * 0.35, 0, Math.PI * 2);
+        c.fillStyle = grad;
+        c.fill();
+      }
+      return off;
+    }
+
+    /* =========================================================
+       ARMADO DEL RAMO Y POSICIONES
+       ========================================================= */
+    const bouquetCenter = { x: W * 0.5, y: H * 0.68 };
+
+    const items = {
+      eucaliptos: [
+        { x: 250, y: 260, rot: -0.45, scale: 1.05, sprite: createEucalyptusSprite(90, 260) },
+        { x: 650, y: 265, rot: 0.45, scale: 1.05, sprite: createEucalyptusSprite(90, 260) },
+        { x: 310, y: 210, rot: -0.25, scale: 0.95, sprite: createEucalyptusSprite(90, 260) },
+        { x: 590, y: 215, rot: 0.25, scale: 0.95, sprite: createEucalyptusSprite(90, 260) }
+      ],
+      lavandas: [
+        { x: 275, y: 235, rot: -0.32, sprite: createLavenderSprite(70, 240) },
+        { x: 625, y: 240, rot: 0.32, sprite: createLavenderSprite(70, 240) },
+        { x: 395, y: 185, rot: -0.1, sprite: createLavenderSprite(70, 240) },
+        { x: 525, y: 190, rot: 0.12, sprite: createLavenderSprite(70, 240) }
+      ],
+      flores: [
+        // Atrás
+        { x: 350, y: 315, sprite: createSunflowerSprite(210, -0.3, 0.2), size: 205 },
+        { x: 545, y: 315, sprite: createSunflowerSprite(210, 0.3, 0.2), size: 205 },
+        { x: 450, y: 270, sprite: createSunflowerSprite(220, 0, 0.25), size: 215 },
+        // Medio
+        { x: 315, y: 415, sprite: createDaisySprite(165, -0.3, 0.1), size: 160 },
+        { x: 585, y: 410, sprite: createDaisySprite(165, 0.3, 0.1), size: 160 },
+        { x: 450, y: 395, sprite: createChrysanthemumSprite(175, 0, 0.1), size: 170 },
+        { x: 385, y: 465, sprite: createChrysanthemumSprite(165, -0.2, 0), size: 160 },
+        { x: 520, y: 465, sprite: createChrysanthemumSprite(165, 0.2, 0), size: 160 },
+        // Frente
+        { x: 375, y: 515, sprite: createSunflowerSprite(215, -0.2, -0.15), size: 210 },
+        { x: 525, y: 515, sprite: createSunflowerSprite(215, 0.2, -0.15), size: 210 },
+        { x: 450, y: 450, sprite: createDaisySprite(155, 0, -0.1), size: 150 },
+        { x: 450, y: 550, sprite: createDaisySprite(155, 0, -0.2), size: 150 }
+      ]
+    };
+
+    /* =========================================================
+       DIBUJAR SNOOPY TIERNO JUNTO AL RAMO
+       ========================================================= */
+    let snoopyBounce = 0;
+    let snoopyPhrase = "";
+    let snoopyPhraseTimer = 0;
+    const snoopyBounds = { x: 700, y: 745, r: 95 };
+
+    function drawSnoopy(c, time) {
+      const sway = Math.sin(time * 2.1) * 3;
+      const blink = (time % 4.2) > 4.02;
+      const tailWag = Math.sin(time * 7) * 0.25;
+      const jump = Math.sin(snoopyBounce) * 18;
+
+      c.save();
+      c.translate(715, 765 - jump + sway * 0.4);
+
+      // Sombra en el suelo
+      c.beginPath();
+      c.ellipse(0, 74 + jump, 46, 9, 0, 0, Math.PI * 2);
+      c.fillStyle = "rgba(43, 37, 35, 0.12)";
+      c.fill();
+
+      // Colita
+      c.save();
+      c.translate(22, 42);
+      c.rotate(tailWag);
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.quadraticCurveTo(18, -10, 15, -18);
+      c.lineWidth = 4;
+      c.strokeStyle = "#2B2523";
+      c.lineCap = "round";
+      c.stroke();
+      c.restore();
+
+      // Cuerpo blanco
+      c.beginPath();
+      c.ellipse(0, 32, 24, 30, 0, 0, Math.PI * 2);
+      c.fillStyle = "#FFFFFF";
+      c.fill();
+      c.lineWidth = 3;
+      c.strokeStyle = "#2B2523";
+      c.stroke();
+
+      // Manchita negra en la espalda
+      c.beginPath();
+      c.ellipse(14, 32, 7, 11, 0.2, 0, Math.PI * 2);
+      c.fillStyle = "#2B2523";
+      c.fill();
+
+      // Patitas
+      c.beginPath();
+      c.ellipse(-12, 62, 13, 7, 0, 0, Math.PI * 2);
+      c.ellipse(12, 62, 13, 7, 0, 0, Math.PI * 2);
+      c.fillStyle = "#FFFFFF";
+      c.fill();
+      c.stroke();
+
+      // Collar rojo
+      c.beginPath();
+      c.roundRect(-16, 4, 32, 7, 3);
+      c.fillStyle = "#EF4444";
+      c.fill();
+      c.stroke();
+
+      // Cabeza (perfil tierno mirando al ramo)
+      c.save();
+      c.translate(-4, -18);
+      c.beginPath();
+      c.ellipse(-8, 0, 28, 22, -0.08, 0, Math.PI * 2);
+      c.fillStyle = "#FFFFFF";
+      c.fill();
+      c.stroke();
+
+      // Nariz negra
+      c.beginPath();
+      c.ellipse(-34, -2, 6.5, 5, 0, 0, Math.PI * 2);
+      c.fillStyle = "#2B2523";
+      c.fill();
+
+      // Sonrisa
+      c.beginPath();
+      c.arc(-18, 5, 9, 0.15, Math.PI * 0.75);
+      c.lineWidth = 2.4;
+      c.stroke();
+
+      // Ojito
+      c.beginPath();
+      if (blink) {
+        c.moveTo(-17, -7);
+        c.lineTo(-11, -7);
+        c.stroke();
+      } else {
+        c.ellipse(-14, -8, 2.6, 3.8, 0, 0, Math.PI * 2);
+        c.fillStyle = "#2B2523";
+        c.fill();
+      }
+
+      // Orejita negra caída
+      c.beginPath();
+      c.ellipse(10, 4, 9, 17, 0.18, 0, Math.PI * 2);
+      c.fillStyle = "#2B2523";
+      c.fill();
+      c.restore();
+
+      // Globito de texto si tocan a Snoopy
+      if (snoopyPhraseTimer > 0) {
+        c.save();
+        c.translate(-18, -72);
+        c.fillStyle = "#FFFFFF";
+        c.strokeStyle = "#2B2523";
+        c.lineWidth = 2.5;
+        c.beginPath();
+        c.roundRect(-78, -22, 156, 34, 14);
+        c.fill();
+        c.stroke();
+
+        c.font = "bold 14px system-ui, sans-serif";
+        c.fillStyle = "#2B2523";
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.fillText(snoopyPhrase, 0, -5);
+        c.restore();
+      }
+
+      c.restore();
+    }
+
+    /* =========================================================
+       PAPEL KRAFT, TALLOS Y CINTA AZUL
+       ========================================================= */
+    function drawStems(c, progress) {
+      if (progress <= 0) return;
+      c.save();
+      c.globalAlpha = Math.min(1, progress);
+      c.strokeStyle = "#4D7C5B";
+      c.lineCap = "round";
+
+      const allPositions = [...items.eucaliptos, ...items.lavandas, ...items.flores];
+      allPositions.forEach((f, idx) => {
+        c.lineWidth = idx % 2 === 0 ? 5 : 4;
+        c.beginPath();
+        c.moveTo(f.x, f.y);
+        const endX = bouquetCenter.x + (f.x - bouquetCenter.x) * 0.12;
+        const endY = 855;
+        c.quadraticCurveTo(
+          (f.x + endX) / 2,
+          bouquetCenter.y - 30,
+          endX,
+          endY
+        );
+        c.stroke();
+      });
+      c.restore();
+    }
+
+    function drawKraftPaperAndRibbon(c, progress) {
+      if (progress <= 0) return;
+      c.save();
+      c.globalAlpha = Math.min(1, progress);
+
+      // Papel kraft cono
+      const grad = c.createLinearGradient(250, 540, 650, 820);
+      grad.addColorStop(0, "#D6B084");
+      grad.addColorStop(0.5, CONFIG.papelKraft);
+      grad.addColorStop(1, CONFIG.papelKraftOscuro);
+
+      c.beginPath();
+      c.moveTo(245, 535);
+      c.lineTo(655, 535);
+      c.lineTo(505, 805);
+      c.lineTo(395, 805);
+      c.closePath();
+      c.fillStyle = grad;
+      c.fill();
+      c.lineWidth = 3;
+      c.strokeStyle = "#8C6239";
+      c.stroke();
+
+      // Pliegues del papel
+      c.beginPath();
+      c.moveTo(330, 535);
+      c.lineTo(425, 805);
+      c.moveTo(570, 535);
+      c.lineTo(475, 805);
+      c.strokeStyle = "rgba(110, 72, 36, 0.35)";
+      c.lineWidth = 2;
+      c.stroke();
+
+      // Cinta azul #4F8FD3 + moño
+      c.fillStyle = CONFIG.cintaAzul;
+      c.strokeStyle = "#2C5E96";
+      c.lineWidth = 2.5;
+
+      c.beginPath();
+      c.roundRect(390, 742, 120, 22, 8);
+      c.fill();
+      c.stroke();
+
+      // Lazos del moño
+      c.beginPath();
+      c.ellipse(422, 753, 28, 13, -0.3, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+      c.beginPath();
+      c.ellipse(478, 753, 28, 13, 0.3, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+
+      // Nudo central
+      c.beginPath();
+      c.arc(450, 753, 11, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+
+      c.restore();
+    }
+
+    /* =========================================================
+       ANIMACIÓN PRINCIPAL + CARTA + INTERACTIVIDAD
+       ========================================================= */
+    let startTime = null;
+    let letterStarted = false;
+    let pointerX = -999;
+    let pointerY = -999;
+
+    const typedEl = document.getElementById("typed-letter");
+    const cursorEl = document.getElementById("letter-cursor");
+    const controlsEl = document.getElementById("controls");
+
+    function startLetterTyping() {
+      if (letterStarted) return;
+      letterStarted = true;
+      const text = CONFIG.carta;
+      let idx = 0;
+      const timer = setInterval(() => {
+        typedEl.textContent = text.slice(0, idx + 1);
+        idx++;
+        if (idx >= text.length) {
+          clearInterval(timer);
+          cursorEl.style.display = "none";
+          controlsEl.classList.add("visible");
+        }
+      }, 42);
+    }
+
+    function render(now) {
+      if (!startTime) startTime = now;
+      const elapsed = (now - startTime) / 1000;
+
+      // Fondo crema y rectángulo azul #7EA8DE detrás del ramo
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = CONFIG.rectanguloAzul;
+      ctx.beginPath();
+      ctx.roundRect(125, 135, 650, 690, 24);
+      ctx.fill();
+
+      // Tiempos de armado progresivo
+      const stemProg = Math.min(1, elapsed / 0.8);
+      drawStems(ctx, stemProg);
+
+      // Hojas y lavandas
+      const leafProg = Math.max(0, Math.min(1, (elapsed - 0.5) / 0.9));
+      if (leafProg > 0) {
+        [...items.eucaliptos, ...items.lavandas].forEach((item, i) => {
+          const p = Math.max(0, Math.min(1, (elapsed - (0.5 + i * 0.12)) / 0.5));
+          if (p <= 0) return;
+          const sway = Math.sin(elapsed * 1.6 + i) * 0.04;
+          ctx.save();
+          ctx.globalAlpha = p;
+          ctx.translate(item.x, item.y);
+          ctx.rotate(item.rot + sway);
+          ctx.drawImage(item.sprite, -item.sprite.width / 2, -item.sprite.height / 2);
+          ctx.restore();
+        });
+      }
+
+      // Flores una por una
+      items.flores.forEach((f, i) => {
+        const appearAt = 1.3 + i * 0.16;
+        const p = Math.max(0, Math.min(1, (elapsed - appearAt) / 0.45));
+        if (p <= 0) return;
+
+        const dist = Math.hypot(pointerX - f.x, pointerY - f.y);
+        const windPush = dist < 130 ? ((pointerX - f.x) / 130) * -0.14 : 0;
+        const sway = Math.sin(elapsed * 1.8 + i * 0.7) * 0.035 + windPush;
+
+        const scale = 0.5 + 0.5 * p;
+        ctx.save();
+        ctx.globalAlpha = p;
+        ctx.translate(f.x, f.y);
+        ctx.rotate(sway);
+        ctx.scale(scale, scale);
+        ctx.drawImage(f.sprite, -f.size / 2, -f.size / 2, f.size, f.size);
+        ctx.restore();
+      });
+
+      // Papel kraft y cinta al final
+      const paperProg = Math.max(0, Math.min(1, (elapsed - 3.2) / 0.7));
+      drawKraftPaperAndRibbon(ctx, paperProg);
+
+      // Snoopy aparece junto al ramo
+      if (elapsed > 3.5) {
+        drawSnoopy(ctx, elapsed);
+      }
+
+      if (snoopyBounce > 0) {
+        snoopyBounce = Math.max(0, snoopyBounce - 0.18);
+      }
+      if (snoopyPhraseTimer > 0) {
+        snoopyPhraseTimer--;
+      }
+
+      if (elapsed > 3.9) {
+        startLetterTyping();
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+
+    // Interacción con cursor y clic en Snoopy
+    const phrases = ["¡Guau! 🌸", "¡Para ti! 💛", "¡No se marchita!", "¡Eres muy tierna! 🐾"];
+    let pIdx = 0;
+
+    canvas.addEventListener("mousemove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      pointerX = ((e.clientX - rect.left) / rect.width) * W;
+      pointerY = ((e.clientY - rect.top) / rect.height) * H;
+    });
+
+    canvas.addEventListener("mouseleave", () => {
+      pointerX = -999;
+      pointerY = -999;
+    });
+
+    canvas.addEventListener("click", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const cx = ((e.clientX - rect.left) / rect.width) * W;
+      const cy = ((e.clientY - rect.top) / rect.height) * H;
+      if (Math.hypot(cx - snoopyBounds.x, cy - snoopyBounds.y) < snoopyBounds.r) {
+        snoopyBounce = Math.PI;
+        snoopyPhrase = phrases[pIdx % phrases.length];
+        snoopyPhraseTimer = 110;
+        pIdx++;
+      }
+    });
+
+    // Botón: Verlo otra vez
+    document.getElementById("btn-replay").addEventListener("click", () => {
+      startTime = null;
+      letterStarted = false;
+      typedEl.textContent = "";
+      cursorEl.style.display = "inline-block";
+      controlsEl.classList.remove("visible");
+    });
+
+    // Botón: Guardar como imagen
+    document.getElementById("btn-save").addEventListener("click", () => {
+      const exportCanvas = document.createElement("canvas");
+      exportCanvas.width = W;
+      exportCanvas.height = H + 70;
+      const ectx = exportCanvas.getContext("2d");
+
+      ectx.fillStyle = CONFIG.fondoCrema;
+      ectx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+      ectx.drawImage(canvas, 0, 0);
+
+      ectx.font = "italic 26px Georgia, serif";
+      ectx.fillStyle = "#2B2523";
+      ectx.textAlign = "center";
+      ectx.fillText(CONFIG.carta, exportCanvas.width / 2, H + 36);
+
+      const link = document.createElement("a");
+      link.download = "ramo-snoopy-giulianna.png";
+      link.href = exportCanvas.toDataURL("image/png");
+      link.click();
+    });
+  </script>
+</body>
+</html>

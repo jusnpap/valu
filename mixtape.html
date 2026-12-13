@@ -670,7 +670,7 @@
   <!-- PANTALLA 2: SONGS FOR YOU -->
   <main class="main-page" id="main-page">
     <div class="top-meta">PARA VALERIE • FERXXO EDITION 💚</div>
-    <h1 class="page-title">Songs for you</h1>
+    <h1 class="page-title">Feliz cumple Vale</h1>
 
     <div class="cassette-wrap">
       <div class="cassette" id="cassette">
@@ -1008,6 +1008,9 @@
     });
 
     const drawer = document.getElementById("drawer");
+    document.getElementById("close-drawer").addEventListener("click", () => {
+      drawer.classList.remove("open");
+    });
     document.getElementById("finish-btn").addEventListener("click", () => {
       drawer.classList.toggle("open");
     });
